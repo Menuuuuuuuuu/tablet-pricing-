@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Potato's Interactive Tablet Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Dark Charcoal, Grays, and Vibrant Accents (Sky, Amber, Green) -->
+    <!-- Application Structure Plan: The application is designed as a user-centric filtering tool. It starts with a clear header and an introductory text. The core interaction revolves around filter buttons for different use cases ('All', 'Budget', 'Study & Drawing', 'Performance & Gaming'). This task-oriented approach allows users to immediately narrow down the options to their specific needs, which is more intuitive than reading a linear document. Below the filters, tablet information is presented in a card-based layout, which is visually appealing and easy to scan. A dynamic bar chart provides a quick visual comparison of key metrics (Performance vs. Portability), which updates based on the selected filter. This structure was chosen to transform a static text report into an engaging decision-making tool, guiding the user from broad needs to specific, comparable options. -->
+    <!-- Visualization & Content Choices: Report Info: Tablet recommendations -> Goal: Compare options based on user needs -> Viz/Presentation: Interactive cards and a dynamic bar chart. -> Interaction: Users click filter buttons. This updates the visibility of the tablet cards and highlights corresponding data in the bar chart. Justification: This combined approach caters to different user preferences; some prefer reading details (cards), while others prefer quick visual comparisons (chart). The interaction is simple and direct, providing immediate feedback. Library/Method: Vanilla JS for filtering logic and DOM manipulation. Chart.js for the responsive canvas-based bar chart, chosen for its simplicity and performance. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a1a1a;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        .filter-btn.active {
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            background-image: radial-gradient(circle at top left, rgba(255, 255, 255, 0.4), transparent 50%), linear-gradient(to right, #38bdf8, #0ea5e9);
+            transform: scale(1.05);
+        }
+        .tablet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">🥔 Mr. Potato's Interactive Tablet Guide</h1>
+            <p class="text-lg text-gray-400 max-w-3xl mx-auto">Choosing a tablet can be tough. This guide helps you find the perfect one based on your needs, from budget-friendly options to high-performance machines for gaming and creative work.</p>
+        </header>
+
+        <main>
+            <section id="filters" class="mb-8">
+                <div class="flex flex-wrap justify-center gap-2 sm:gap-4">
+                    <button class="filter-btn active text-sm sm:text-base font-semibold py-2 px-4 rounded-full bg-gray-700 text-gray-200 shadow-sm border border-gray-600 hover:bg-gray-600" data-filter="all">Show All</button>
+                    <button class="filter-btn text-sm sm:text-base font-semibold py-2 px-4 rounded-full bg-gray-700 text-gray-200 shadow-sm border border-gray-600 hover:bg-gray-600" data-filter="budget">💰 Best for Budget</button>
+                    <button class="filter-btn text-sm sm:text-base font-semibold py-2 px-4 rounded-full bg-gray-700 text-gray-200 shadow-sm border border-gray-600 hover:bg-gray-600" data-filter="study">✍️ Study & Drawing</button>
+                    <button class="filter-btn text-sm sm:text-base font-semibold py-2 px-4 rounded-full bg-gray-700 text-gray-200 shadow-sm border border-gray-600 hover:bg-gray-600" data-filter="performance">🎮 Performance & Gaming</button>
+                </div>
+            </section>
+
+            <section id="tablet-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+            </section>
+
+            <section id="comparison-chart" class="bg-gray-900 p-6 rounded-2xl shadow-lg border border-gray-800 mb-12">
+                <h2 class="text-2xl font-bold text-white text-center mb-4">Tablet Comparison: Performance vs. Portability</h2>
+                <p class="text-center text-gray-400 mb-6">Here's a quick visual comparison. A higher 'Performance' score means better for demanding apps and gaming. A higher 'Portability' score means it's lighter and easier to carry around.</p>
+                <div class="chart-container">
+                    <canvas id="tabletChart"></canvas>
+                </div>
+            </section>
+            
+            <section id="key-takeaways" class="bg-gray-900 p-6 rounded-2xl shadow-lg border border-gray-800">
+                 <h2 class="text-2xl font-bold text-white text-center mb-6">Final Things to Keep in Mind</h2>
+                 <div class="grid md:grid-cols-2 gap-8">
+                     <div class="bg-gray-800 border-l-4 border-amber-500 p-6 rounded-lg">
+                         <h3 class="font-bold text-lg text-amber-300 mb-2">📱 Smooth Screens Matter</h3>
+                         <p class="text-gray-300">A high refresh rate (90Hz or 120Hz+) makes everything from scrolling to gaming feel incredibly fluid and responsive. It's a feature that significantly improves the daily user experience, making the tablet feel faster and more premium.</p>
+                     </div>
+                     <div class="bg-gray-800 border-l-4 border-sky-500 p-6 rounded-lg">
+                         <h3 class="font-bold text-lg text-sky-300 mb-2">💸 Don't Forget the Extras!</h3>
+                         <p class="text-gray-300">Remember to budget for accessories. A good keyboard, a responsive pen, or a protective case can transform your tablet experience, but they can also add a significant cost. Plan ahead for these essential add-ons.</p>
+                     </div>
+                 </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tablets = [
+                {
+                    name: 'Xiaomi Pad 6S Pro',
+                    category: ['budget', 'performance'],
+                    description: 'A fantastic choice for those on a budget who don\'t want to sacrifice performance. It offers a powerful processor and long battery life.',
+                    pros: ['Great value for money', 'High-performance Snapdragon chip', 'Long-lasting battery'],
+                    performanceScore: 8,
+                    portabilityScore: 6,
+                },
+                {
+                    name: 'Samsung Galaxy Tab S9 FE',
+                    category: ['study'],
+                    description: 'A top pick for students, mainly because it comes with the S Pen in the box. Perfect for note-taking, drawing, and productivity.',
+                    pros: ['S Pen included', 'Excellent for note-taking', 'Lightweight and portable'],
+                    performanceScore: 6,
+                    portabilityScore: 8,
+                },
+                {
+                    name: 'iPad 11th Gen',
+                    category: ['study'],
+                    description: 'A reliable, all-around workhorse for students and casual users. It offers a great balance of performance and price for everyday tasks.',
+                    pros: ['Balanced performance', 'Great for everyday apps', 'Access to Apple\'s ecosystem'],
+                    performanceScore: 7,
+                    portabilityScore: 7,
+                },
+                {
+                    name: 'OnePlus Pad 2',
+                    category: ['performance'],
+                    description: 'An incredible choice for gaming and heavy-duty work, featuring a top-tier processor and a super-smooth high refresh rate screen.',
+                    pros: ['Top-tier Snapdragon processor', '144Hz fluid display', 'Excellent for gaming'],
+                    performanceScore: 9,
+                    portabilityScore: 6,
+                },
+                {
+                    name: 'iPad Pro (M1 or newer)',
+                    category: ['performance', 'study'],
+                    description: 'The undisputed king of performance. The M1 chip makes it feel like a laptop, effortlessly handling any game or professional creative app.',
+                    pros: ['Desktop-class M1 chip', 'Best-in-class performance', 'Ideal for creative professionals'],
+                    performanceScore: 10,
+                    portabilityScore: 5,
+                }
+            ];
+
+            const cardsContainer = document.getElementById('tablet-cards');
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const chartCanvas = document.getElementById('tabletChart');
+            let tabletChart;
+
+            function createTabletCard(tablet) {
+                const prosList = tablet.pros.map(pro => `<li class="flex items-start"><span class="text-green-400 mr-2 mt-1">✓</span><span class="text-gray-300">${pro}</span></li>`).join('');
+                return `
+                    <div class="tablet-card bg-gray-900 rounded-2xl shadow-lg border border-gray-800 overflow-hidden flex flex-col transition-all duration-300" data-category='${JSON.stringify(tablet.category)}'>
+                        <div class="p-6 flex-grow">
+                            <h3 class="text-xl font-bold mb-2 text-white">${tablet.name}</h3>
+                            <p class="text-gray-400 mb-4 text-sm">${tablet.description}</p>
+                            <ul class="space-y-2 text-gray-300 text-sm">
+                                ${prosList}
+                            </ul>
+                        </div>
+                        <div class="bg-gray-800 p-4 border-t border-gray-700 text-xs text-gray-400">
+                            <p><strong>Performance:</strong> ${tablet.performanceScore}/10 | <strong>Portability:</strong> ${tablet.portabilityScore}/10</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderCards(filter = 'all') {
+                cardsContainer.innerHTML = '';
+                let filteredTablets = tablets;
+                if (filter !== 'all') {
+                    filteredTablets = tablets.filter(t => t.category.includes(filter));
+                }
+                
+                filteredTablets.forEach(tablet => {
+                    cardsContainer.innerHTML += createTabletCard(tablet);
+                });
+            }
+
+            function updateChart(filter = 'all') {
+                const filteredTablets = filter === 'all' ? tablets : tablets.filter(t => t.category.includes(filter));
+                const filteredNames = filteredTablets.map(t => t.name);
+
+                const performanceColors = tablets.map(t => filteredNames.includes(t.name) ? '#38bdf8' : 'rgba(75, 85, 99, 0.5)');
+                const portabilityColors = tablets.map(t => filteredNames.includes(t.name) ? 'rgb(251, 191, 36, 0.8)' : 'rgba(75, 85, 99, 0.5)');
+
+                if (tabletChart) {
+                    tabletChart.data.datasets[0].backgroundColor = performanceColors;
+                    tabletChart.data.datasets[1].backgroundColor = portabilityColors;
+                    tabletChart.update();
+                }
+            }
+
+            function setupChart() {
+                const ctx = chartCanvas.getContext('2d');
+                tabletChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: tablets.map(t => t.name),
+                        datasets: [
+                        {
+                            label: 'Performance Score',
+                            data: tablets.map(t => t.performanceScore),
+                            backgroundColor: '#38bdf8',
+                            borderColor: '#0ea5e9',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Portability Score',
+                            data: tablets.map(t => t.portabilityScore),
+                            backgroundColor: 'rgba(251, 191, 36, 0.8)',
+                            borderColor: 'rgba(245, 158, 11, 1)',
+                            borderWidth: 1
+                        }
+                        ]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                max: 10,
+                                grid: {
+                                    color: '#404040'
+                                },
+                                ticks: {
+                                    color: '#a0a0a0'
+                                }
+                            },
+                            y: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    color: '#a0a0a0'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: '#a0a0a0'
+                                }
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                            },
+                        }
+                    }
+                });
+            }
+
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    const filter = button.dataset.filter;
+                    renderCards(filter);
+                    updateChart(filter);
+                });
+            });
+
+            renderCards();
+            setupChart();
+        });
+    </script>
+</body>
+</html>
